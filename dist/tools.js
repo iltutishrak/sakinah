@@ -681,7 +681,7 @@ async function cacheSelectedTranslation() {
   if (locales[lang] || !translations[lang] || !('caches' in window)) return
   try {
     const url = 'data/' + lang + '.js'
-    const cache = await caches.open('sakinah-static-v6')
+    const cache = await caches.open('sakinah-static-v7')
     if (!(await cache.match(url))) await cache.add(url)
   } catch {
     console.warn('Translation not saved offline.')

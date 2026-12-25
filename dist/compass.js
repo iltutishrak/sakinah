@@ -1,7 +1,6 @@
 'use strict'
 // Work in unwrapped angles so crossing north never spins the dial a full turn.
 let releaseCompass = () => {}
-let compassAllowed = false
 const wrapAngle = (value) => ((value % 360) + 360) % 360
 const turnAngle = (value) => wrapAngle(value + 180) - 180
 function qiblaPage() {
@@ -14,6 +13,7 @@ function qiblaPage() {
       <div class="dial"><b>N</b><b>E</b><b>S</b><b>W</b>
         <div class="hand" style="transform:rotate(${bearing}deg)"><div class="kaaba"></div></div>
       </div><div class="indexMark"></div>
+      <div class="compassStandby" aria-hidden="true">${icon('compass', 54)}</div>
     </div>
     <div><h2 id="steer" class="centerTools"></h2><small id="azimuth" dir="ltr"></small></div>
     <p id="sensorInfo" role="status"></p>
@@ -39,38 +39,60 @@ function qiblaPage() {
     active = false,
     valid = true,
     pending = false
+  function detach() {
+    clearTimeout(timeout)
+    window.removeEventListener('deviceorientationabsolute', read)
+    window.removeEventListener('deviceorientation', read)
+  }
   function stop() {
     active = false
     raw = null
     correction = 0
     $('#northCheck').hidden = true
     $('#resetNorth').hidden = true
-    clearTimeout(timeout)
-    window.removeEventListener('deviceorientationabsolute', read)
-    window.removeEventListener('deviceorientation', read)
+    detach()
     card.classList.remove('following', 'aligned')
     heading = null
     dial.style.transform = ''
     dial.style.opacity = ''
   }
-  function manual(message = '') {
+  function unavailable(message, action = 'Allow motion access') {
     stop()
-    title.textContent = needsPlace ? 'Choose your location' : bearing.toFixed(1) + '° from true north'
-    sub.textContent = needsPlace ? 'Using Makkah as a preview' : 'North up · Manual compass'
-    info.textContent = needsPlace
-      ? 'Choose your city or use GPS to find your Qibla.'
-      : message + 'Align N with true north, then face the Kaaba marker.'
+    dial.style.visibility = 'hidden'
+    title.textContent = needsPlace ? 'Choose your location' : 'Waiting for compass access'
+    sub.textContent = needsPlace ? '' : label
+    info.textContent = needsPlace ? 'Choose your city or use GPS to find your Qibla.' : message
     control.innerHTML = needsPlace
       ? btn('location', icon('map-pin') + t.change, 'primary')
-      : '<button class="primary" id="followPhone">' +
-        icon('compass') +
-        (message ? 'Try compass again' : 'Use live compass') +
-        '</button>'
-    if (!needsPlace) control.firstElementChild.onclick = start
+      : '<button class="primary" id="followPhone">' + icon('compass') + action + '</button>'
+    if (!needsPlace) control.firstElementChild.onclick = () => start(true)
+  }
+  function waiting(titleText, message) {
+    heading = raw = null
+    $('#northCheck').hidden = true
+    card.classList.remove('aligned', 'following')
+    dial.style.visibility = 'hidden'
+    title.textContent = titleText
+    sub.textContent = label
+    info.textContent = message
   }
   function arm() {
     clearTimeout(timeout)
-    timeout = setTimeout(() => manual('No reliable compass signal. Check motion access. '), 7500)
+    // Sensor events can pause when the phone is still. Keep listening for the next one.
+    timeout = setTimeout(() => {
+      if (!valid || !active || document.hidden) return
+      waiting(
+        'Waiting for a heading',
+        'Keep your phone flat and turn it slowly. Check motion access if the compass stays still.',
+      )
+    }, 9000)
+  }
+  function listen() {
+    if (!valid || !active || document.hidden) return
+    waiting('Finding north…', 'Hold your phone flat and turn slowly.')
+    window.addEventListener('deviceorientationabsolute', read)
+    window.addEventListener('deviceorientation', read)
+    arm()
   }
   function read(event) {
     if (!active || !valid || document.hidden) return
@@ -86,6 +108,10 @@ function qiblaPage() {
         event.webkitCompassAccuracy > 20 ||
         event.webkitCompassHeading < 0)
     const tilted = Math.abs(event.beta || 0) > 40 || Math.abs(event.gamma || 0) > 40
+    if (control.childElementCount) control.replaceChildren()
+    dial.style.visibility = ''
+    card.classList.add('following')
+    arm()
     if (poor || tilted) {
       card.classList.remove('aligned')
       title.textContent = tilted ? 'Hold the phone flat' : 'Weak compass signal'
@@ -100,7 +126,6 @@ function qiblaPage() {
       return
     }
     dial.style.opacity = ''
-    arm()
     const angle = screen.orientation?.angle ?? window.orientation ?? 0
     raw = wrapAngle((ios ? event.webkitCompassHeading : 360 - event.alpha) + angle)
     $('#northCheck').hidden = false
@@ -135,56 +160,56 @@ function qiblaPage() {
       : 'Turn until the Kaaba marker reaches the top.'
     if (info.textContent !== tip) info.textContent = tip
   }
-  async function start() {
-    if (pending || active || !valid) return
-    if (!window.isSecureContext || !window.DeviceOrientationEvent)
-      return manual('Live compass unavailable here. ')
+  async function start(fromButton = false) {
+    if (pending || !valid) return
+    if (!window.isSecureContext || !window.DeviceOrientationEvent) {
+      unavailable('Open Sakinah on a phone with a compass and motion access.', 'Try again')
+      title.textContent = 'Live compass unavailable'
+      return
+    }
     pending = true
+    waiting('Starting live compass…', 'Allow motion access if prompted.')
     try {
-      if (
-        typeof DeviceOrientationEvent.requestPermission === 'function' &&
-        (await DeviceOrientationEvent.requestPermission(true)) !== 'granted'
-      )
-        throw Error()
-      if (!valid) return
-      compassAllowed = true
-      active = true
-      title.textContent = 'Finding north…'
-      sub.textContent = label
-      info.textContent = 'Hold your phone flat and turn slowly.'
-      control.innerHTML = '<button class="chip">Stop live compass</button>'
-      control.firstElementChild.onclick = () => {
-        compassAllowed = false
-        manual()
+      // Called synchronously by the Qibla navigation tap to preserve iOS activation.
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const access = await DeviceOrientationEvent.requestPermission(true)
+        if (!valid) return
+        if (access !== 'granted') {
+          unavailable('Motion access is off. Allow it in your browser and try again.', 'Try again')
+          return
+        }
       }
-      card.classList.add('following')
-      window.addEventListener('deviceorientationabsolute', read)
-      window.addEventListener('deviceorientation', read)
-      arm()
+      control.replaceChildren()
+      active = true
+      listen()
     } catch {
-      if (valid) manual('Motion access is off. Allow it in your browser and retry. ')
+      if (!valid) return
+      unavailable(
+        'Tap below to let the compass follow your phone.',
+        fromButton ? 'Try again' : 'Allow motion access',
+      )
+      // Some browsers can deliver previously granted readings even if a new request needs a tap.
+      if (!fromButton) {
+        active = true
+        listen()
+        info.textContent = 'If asked, allow motion access to start the compass.'
+      }
     } finally {
       pending = false
     }
   }
   const resume = () => {
-    if (active) {
-      clearTimeout(timeout)
-      if (!document.hidden) {
-        heading = raw = null
-        $('#northCheck').hidden = true
-        arm()
-        title.textContent = 'Finding north…'
-        card.classList.remove('aligned')
-      }
-    }
+    if (!active) return
+    detach()
+    if (!document.hidden) listen()
   }
   document.addEventListener('visibilitychange', resume)
   releaseCompass = () => {
+    releaseCompass = () => {}
     valid = false
     stop()
     document.removeEventListener('visibilitychange', resume)
   }
-  manual()
-  if (!needsPlace && compassAllowed) start()
+  if (needsPlace) unavailable()
+  else start()
 }

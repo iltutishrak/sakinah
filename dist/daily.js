@@ -309,7 +309,7 @@ function installHelp() {
       'data/cities.js',
       'data/quran.js',
       ...(lang === 'ar' ? [] : ['data/' + lang + '.js']),
-    ].map((k) => caches.match(k, { cacheName: 'sakinah-static-v6' })),
+    ].map((k) => caches.match(k, { cacheName: 'sakinah-static-v7' })),
   )
     .then((a) => {
       out.textContent = a.every(Boolean)

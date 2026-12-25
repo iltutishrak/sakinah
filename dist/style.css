@@ -1641,3 +1641,14 @@ body:has(main[data-paper='sand']),
   z-index: 500;
 }
 #northCheck[hidden], #resetNorth[hidden] { display: none; }
+.compassStandby {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 2px dashed #cec4eb;
+  border-radius: 50%;
+  color: var(--accent);
+  background: radial-gradient(#fff, #f2effd);
+}
+.following .compassStandby, #sensorControl:empty { display: none; }
