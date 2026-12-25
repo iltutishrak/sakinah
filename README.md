@@ -1,6 +1,6 @@
 # Sakinah
 
-Sakinah is a browser-based Muslim daily companion. It runs without an app account, API keys, a database or a build system. The original code is available under the MIT license. Read [credits](dist/credits.txt) for the separate licenses of the scripture datasets, city data, libraries, icons and fonts.
+Sakinah is a browser-based Muslim daily companion. The core app runs without an account, API keys, a database or a build system. Optional background push uses a separate delivery service. The original code is available under the MIT license. Read [credits](dist/credits.txt) for the separate licenses of the scripture datasets, city data, libraries, icons and fonts.
 
 [Open Sakinah](https://iltutishrak.github.io/sakinah/) · [GitHub](https://github.com/iltutishrak/sakinah)
 
@@ -9,16 +9,17 @@ Sakinah is a browser-based Muslim daily companion. It runs without an app accoun
 1. Extract the complete source archive. Open [dist/index.html](dist/index.html) or serve the static files with `python3 -m http.server 8000 --directory dist --bind 127.0.0.1` and open http://127.0.0.1:8000/.
 2. Select the location in the header. **Makkah is the example until you choose a place.** Use device location, search the included GeoNames directory or supply latitude, longitude and an IANA time zone. Re-select when traveling. The app does not continuously track you.
 3. Confirm your city, time zone, Asr rule and local mosque schedule. Settings include twelve calculation presets, per-time offsets, high-latitude and polar options, clock format and Hijri date adjustments.
-4. Select the bell and choose **All five at start** or customize each prayer. Choose 30, 90 or 365 days and import the downloaded .ics file into a calendar that handles VALARM. Check that notifications work. Replace events when changing location. Sakinah itself does not run a background alarm.
+4. Select the bell to enable alerts. For calendar export, choose **All five at start** or customize each prayer. Choose 30, 90 or 365 days and import the downloaded .ics file into a calendar that handles VALARM. Check that notifications work. Replace events when changing location.
 
 Deploy the contents of dist on any HTTPS static host to enable features such as device location and service workers. On supported browsers, install from the browser menu. After the first successful service worker install, prayer tools, the city directory and Arabic scripture and translations for every interface language are available offline. Open other translations online first. Browser storage can be evicted. The extracted project includes every translation. Map searches, recitation links, official guidance and source downloads require a connection on the hosted app.
 
 ## iPhone with Chrome
 
 1. Open the live app in Chrome. Tap **Share → Add to Home Screen**, enable **Open as Web App** if offered and tap **Add**.
-2. Launch the new icon and confirm your location and prayer times. Use the bell, **All five at start**, **Calendar length** and **Download .ics**.
-3. Create a separate Sakinah calendar in Apple Calendar. If the file only previews, email it to yourself and open the attachment in Apple Mail. Choose **Add All** if available and select Sakinah.
-4. Allow Calendar notifications in Settings. Check tomorrow for five prayers with alerts at the event time. Replace the dedicated calendar when the period ends or your city or calculation settings change. Alerts use calendar sounds, without a full adhan.
+2. Launch the new icon, confirm your city and compare the times with your mosque.
+3. Tap the bell. **Enable in-app alerts** shows a banner at the start of all five prayers while Sakinah is visible. Locking your phone or switching apps suspends these banners.
+4. When a host connects the [optional push service](push/README.md), **Enable all five notifications** lets you allow lock screen alerts on iOS 16.4 or later. Check for the test alert before relying on the service. Internet is required. Your phone calculates a year of times and refreshes them when opened after a week or when settings change. Open the app online after traveling and select your new location.
+5. If you choose the separate calendar export, use a dedicated calendar and remove overlaps to prevent duplicate reminders.
 
 ## Personalize the web app
 
@@ -33,7 +34,7 @@ Deploy the contents of dist on any HTTPS static host to enable features such as 
 
 - Today shows the next obligatory prayer, sunrise, a daily verse, an editable seven-day prayer log, and seasonal shortcuts. The date controls change the timetable. The live countdown always follows the current instant.
 - Qur’an includes all 114 surahs, ten translations and transliteration. Search by name, verse number like 2:255, or text. Use the book marker to resume and the bookmark for favorites. More includes a 30-juz plan.
-- Qibla shows a fixed bearing from true north. Align it manually. Use exact coordinates near the Kaaba.
+- Qibla → **Use live compass** follows your heading on supported phones. Allow motion access and hold the phone flat. The target is relative to true north, while some sensors report magnetic north. Check against a known direction. Use the manual bearing if sensors are unavailable. Use exact coordinates near the Kaaba.
 - Tasbih includes independent counters. More includes duʿas, the five pillars, a prayer outline, night times, a mosque search and the calendar.
 - Ramadan includes dawn and sunset estimates, fasting records and night worship resources. Hajj and Umrah include separate checklists and seven-count aids for tawaf and saʿi. Consult your official guide for sequencing and exceptions.
 - Wealth zakat accepts eligible amounts and a local nisab. Fitr takes the number covered and local rate. These are simplified estimates. No money is transferred or recorded.
@@ -43,7 +44,7 @@ Deploy the contents of dist on any HTTPS static host to enable features such as 
 
 The app is a planning aid without formal scholarly certification. [Adhan JS](https://github.com/batoulapps/adhan-js) estimates times at the selected coordinates. Country presets and Asr defaults are editable starting points. [Method notes](PRAYER-METHODS.md) describe angles, adjustments and limitations. Above 48° absolute latitude, automatic twilight uses one seventh of the night. The default polar rule uses the nearest viable latitude. Use a trusted local timetable in extreme conditions. The Umm al-Qura preset adds 30 minutes to Isha on estimated Ramadan nights. Hijri labels use the browser’s Umm al-Qura calendar by civil date. Confirm lunar events with local authorities and Hajj dates with Saudi authorities.
 
-Location, saved mosque times, reading position and practice records are in local browser storage without encryption. Anyone using the same profile could see them. Clear them in Settings under Sources and privacy. No app analytics or remote prayer API is used. Hosting providers may log requests. The mosque link sends selected coordinates to Google Maps only when opened. Other external links use their respective providers.
+Location, saved mosque times, reading position and practice records are in local browser storage without encryption. Anyone using the same profile could see them. Clear them in Settings under Sources and privacy. Calculations stay local. Opting into direct push sends a push subscription and prayer start times to the configured service. Times may suggest your region. Turn off notifications at the bell to remove the schedule. Hosting providers may log requests. The mosque link sends selected coordinates to Google Maps only when opened. Other external links use their respective providers.
 
 ## Develop and verify
 

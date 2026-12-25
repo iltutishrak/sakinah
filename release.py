@@ -4,7 +4,8 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parent
 output = root / 'dist/sakinah.zip'
-sources = ['README.md', 'LICENSE', 'PRAYER-METHODS.md', 'release.py', 'tests/core.cjs', 'tests/browser.cjs']
+sources = ['README.md', 'LICENSE', 'PRAYER-METHODS.md', 'release.py', 'tests/core.cjs', 'tests/browser.cjs', 'tests/interaction.cjs']
+sources += ['push/' + name for name in ['README.md', 'key.mjs', 'package.json', 'pnpm-lock.yaml', 'worker.mjs', 'worker.test.mjs', 'wrangler.jsonc']]
 static_types = {'.js', '.css', '.html', '.svg', '.jpg', '.woff2', '.png', '.txt', '.webmanifest'}
 assets = sorted(p for p in (root / 'dist').rglob('*')
                 if p.is_file() and p.suffix in static_types and not p.is_symlink()
