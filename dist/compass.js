@@ -15,7 +15,7 @@ function qiblaPage() {
       </div><div class="indexMark"></div>
       <div class="compassStandby" aria-hidden="true">${icon('compass', 54)}</div>
     </div>
-    <div><h2 id="steer" class="centerTools"></h2><small id="azimuth" dir="ltr"></small></div>
+    <div><div id="liveBadge" hidden>Live compass</div><h2 id="steer" class="centerTools"></h2><small id="azimuth" dir="ltr"></small></div>
     <p id="sensorInfo" role="status"></p>
     <div id="sensorControl"></div>
     <small>Hold your phone flat and away from magnets. The green ring means you are within 5° of the target according to the sensor.</small>
@@ -51,6 +51,7 @@ function qiblaPage() {
     $('#northCheck').hidden = true
     $('#resetNorth').hidden = true
     detach()
+    $('#liveBadge').hidden = true
     card.classList.remove('following', 'aligned')
     heading = null
     dial.style.transform = ''
@@ -70,6 +71,7 @@ function qiblaPage() {
   function waiting(titleText, message) {
     heading = raw = null
     $('#northCheck').hidden = true
+    $('#liveBadge').hidden = true
     card.classList.remove('aligned', 'following')
     dial.style.visibility = 'hidden'
     title.textContent = titleText
@@ -83,8 +85,16 @@ function qiblaPage() {
       if (!valid || !active || document.hidden) return
       waiting(
         'Waiting for a heading',
-        'Keep your phone flat and turn it slowly. Check motion access if the compass stays still.',
+        'Keep your phone flat and turn slowly. If nothing moves, reconnect the compass and allow motion access.',
       )
+      if (!control.childElementCount) {
+        control.innerHTML = '<button id="followPhone" class="primary">Reconnect compass</button>'
+        control.firstElementChild.onclick = () => {
+          detach()
+          active = false
+          start(true)
+        }
+      }
     }, 9000)
   }
   function listen() {
@@ -113,6 +123,7 @@ function qiblaPage() {
     card.classList.add('following')
     arm()
     if (poor || tilted) {
+      $('#liveBadge').hidden = true
       card.classList.remove('aligned')
       title.textContent = tilted ? 'Hold the phone flat' : 'Weak compass signal'
       info.textContent = tilted
@@ -143,6 +154,7 @@ function qiblaPage() {
     if (raw !== null) renderHeading()
   }
   function renderHeading() {
+    $('#liveBadge').hidden = false
     const sample = wrapAngle(raw + correction)
     dial.style.transition = heading === null ? 'none' : ''
     heading = heading === null ? sample : heading + turnAngle(sample - heading)
@@ -154,7 +166,7 @@ function qiblaPage() {
       ? 'Facing Qibla'
       : 'Turn ' + Math.round(Math.abs(delta)) + '° ' + (delta < 0 ? 'left' : 'right')
     sub.textContent =
-      label + ' · Heading ' + wrapAngle(Math.round(heading)) + '°' + (correction ? ' · Corrected' : '')
+      'Heading ' + wrapAngle(Math.round(heading)) + '° · ' + label + (correction ? ' · Corrected' : '')
     const tip = aligned
       ? 'Keep the Kaaba marker at the top.'
       : 'Turn until the Kaaba marker reaches the top.'

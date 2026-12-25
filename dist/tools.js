@@ -681,17 +681,41 @@ async function cacheSelectedTranslation() {
   if (locales[lang] || !translations[lang] || !('caches' in window)) return
   try {
     const url = 'data/' + lang + '.js'
-    const cache = await caches.open('sakinah-static-v7')
+    const cache = await caches.open('sakinah-static-v8')
     if (!(await cache.match(url))) await cache.add(url)
   } catch {
     console.warn('Translation not saved offline.')
   }
 }
 if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
-  navigator.serviceWorker.addEventListener('controllerchange', cacheSelectedTranslation)
-  navigator.serviceWorker
-    .register('./sw.js')
-    .then(() => navigator.serviceWorker.ready)
-    .then(cacheSelectedTranslation)
+  const workers=navigator.serviceWorker
+  let previous=workers.controller
+  let lastCheck=0
+  function warmOffline(){
+    workers.controller?.postMessage('fill-offline')
+    cacheSelectedTranslation()
+  }
+  workers.addEventListener('controllerchange',()=>{
+    warmOffline()
+    if(previous && previous!==workers.controller){
+      if(page==='qibla' && !modal.open) location.replace('./qibla.html')
+      else toast('Update ready. Reopen Sakinah to use the latest version.')
+    }
+    previous=workers.controller
+  })
+  workers.register('./sw.js',{updateViaCache:'none'})
+    .then(async reg=>{
+      await workers.ready
+      warmOffline()
+      const check=()=>{
+        if(!document.hidden && navigator.onLine && Date.now()-lastCheck>3600000){
+          lastCheck=Date.now()
+          reg.update().catch(()=>{})
+        }
+      }
+      document.addEventListener('visibilitychange',check)
+      window.addEventListener('online',check)
+      check()
+    })
     .catch(() => console.warn('Offline storage unavailable'))
 }
