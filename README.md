@@ -23,7 +23,7 @@ Deploy the contents of dist on any HTTPS static host to enable features such as 
 
 ## Update an older iPhone installation
 
-If Qibla still says “This diagram stays fixed as you turn”, open the Home Screen app online. Leave it open for about 20 seconds, close it fully using the app switcher, then reopen it. Keep the icon and saved data. You can also open [Live Qibla](https://iltutishrak.github.io/sakinah/qibla.html) directly in a browser. Browser and Home Screen copies may have separate settings. Allow motion access if prompted. **Live compass** appears only when the phone provides a usable heading.
+If Qibla still says “This diagram stays fixed as you turn”, open the Home Screen app online. Leave it open for about 20 seconds, close it fully using the app switcher, then reopen it. Keep the icon and saved data. You can also open [Live Qibla](https://iltutishrak.github.io/sakinah/qibla.html) directly in a browser. Browser and Home Screen copies may have separate settings. Allow motion access if prompted. **Live** appears only when the phone provides a usable heading.
 
 ## Personalize the web app
 
@@ -38,7 +38,7 @@ If Qibla still says “This diagram stays fixed as you turn”, open the Home Sc
 
 - Today shows the next obligatory prayer, sunrise, a daily verse, an editable seven-day prayer log, and seasonal shortcuts. The date controls change the timetable. The live countdown always follows the current instant.
 - Qur’an includes all 114 surahs, ten translations and transliteration. Search by name, verse number like 2:255, or text. Use the book marker to resume and the bookmark for favorites. More includes a 30-juz plan.
-- **Qibla** starts the live compass automatically on supported phones and resumes when you return. Allow motion access and hold the phone flat. The target is relative to true north, while some sensors report magnetic north. Use **Check against true north** to correct the heading only if you have an independent reference. This adjustment resets when you leave the compass. If the sensor stops sending headings, the app waits for a fresh reading. Use exact coordinates near the Kaaba.
+- **Qibla** starts on Today and resumes when you return. Tap the dial to expand it. Small fluctuations are filtered while you turn. Allow motion access and hold the phone flat. The target is relative to true north, while some sensors report magnetic north. Use **Check against true north** to correct the heading only if you have an independent reference. This adjustment resets when the app reloads. If the sensor stops sending headings, the app waits for a fresh reading. Use exact coordinates near the Kaaba.
 - Tasbih includes independent counters. More includes duʿas, the five pillars, a prayer outline, night times, a mosque search and the calendar.
 - Ramadan includes dawn and sunset estimates, fasting records and night worship resources. Hajj and Umrah include separate checklists and seven-count aids for tawaf and saʿi. Consult your official guide for sequencing and exceptions.
 - Wealth zakat accepts eligible amounts and a local nisab. Fitr takes the number covered and local rate. These are simplified estimates. No money is transferred or recorded.
