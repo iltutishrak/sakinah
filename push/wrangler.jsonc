@@ -1,0 +1,13 @@
+{
+  "name": "sakinah-prayers",
+  "main": "./worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "ORIGINS": "https://iltutishrak.github.io,https://sakinah-daily-prayer.comelystarfish32.chatgpt.site",
+    "SUBJECT": "https://iltutishrak.github.io/sakinah/"
+  },
+  "durable_objects": { "bindings": [ { "name": "DEVICES", "class_name": "PrayerDevice" } ] },
+  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["PrayerDevice"] } ]
+}
