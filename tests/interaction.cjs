@@ -1,0 +1,106 @@
+const { chromium, firefox } = require('playwright'),
+  assert = require('node:assert/strict')
+;(async () => {
+  const browser = process.env.FIREFOX
+    ? await firefox.launch()
+    : await chromium.launch({ channel: 'chrome' })
+  try {
+    const p = await browser.newPage({ viewport: { width: 390, height: 844 } }),
+      errors = []
+    p.on('pageerror', (e) => errors.push(e))
+    p.setDefaultTimeout(6000)
+    await p.goto(process.argv[2] || 'http://127.0.0.1:8654/')
+    await p.click('[data-act=qibla]')
+    assert.match(await p.innerText('#steer'), /Choose/)
+    await p.click('#sensorControl button')
+    await p.fill('#find', 'Dhaka')
+    await p.locator('.place').first().click()
+    const bearing = await p.evaluate(() => {
+      Object.defineProperty(window, 'DeviceOrientationEvent', {
+        value: { requestPermission: async () => 'denied' },
+        configurable: true,
+      })
+      return S.qibla(st.city)
+    })
+    await p.click('#followPhone')
+    assert.match(await p.innerText('#sensorInfo'), /access is off/)
+    await p.evaluate(() => (DeviceOrientationEvent.requestPermission = async () => 'granted'))
+    await p.click('#followPhone')
+    const emit = (h, extra = {}) =>
+      p.evaluate(
+        ({ h, extra }) =>
+          window.dispatchEvent(
+            Object.assign(new Event('deviceorientation'), {
+              webkitCompassHeading: h,
+              webkitCompassAccuracy: 5,
+              beta: 0,
+              ...extra,
+            }),
+          ),
+        { h, extra },
+      )
+    await emit(359)
+    await emit(1)
+    assert((await p.locator('.dial').getAttribute('style')).includes('-359'))
+    assert.match(await p.innerText('#steer'), /left/)
+    await emit(180, { beta: 60 })
+    assert.match(await p.innerText('#steer'), /flat/)
+    await emit(bearing - 40)
+    assert.match(await p.innerText('#steer'), /40° right/)
+    await emit(bearing, { webkitCompassAccuracy: -1 })
+    assert.match(await p.innerText('#steer'), /Weak/)
+    await emit(bearing)
+    assert.match(await p.innerText('#steer'), /Facing/)
+    if (process.env.SCREENSHOTS)
+      await p.screenshot({ path: process.env.SCREENSHOTS + '/live-qibla.png' })
+    await p.click('#sensorControl button')
+    await emit(90)
+    assert.match(await p.innerText('#azimuth'), /Manual/)
+    await p.click('#followPhone')
+    await p.evaluate(
+      (bearing) =>
+        window.dispatchEvent(
+          Object.assign(new Event('deviceorientationabsolute'), {
+            alpha: 360 - bearing,
+            absolute: true,
+          }),
+        ),
+      bearing,
+    )
+    assert.match(await p.innerText('#steer'), /Facing/)
+    await p.click('nav [data-act=today]')
+    await emit(0)
+    await p.click('.glass')
+    if (process.env.SCREENSHOTS) await p.screenshot({ path: process.env.SCREENSHOTS + '/live-bell.png' })
+    const queue = await p.evaluate(() => prayerQueue())
+    assert(queue.length > 1800)
+    assert.deepEqual(
+      queue.slice(-5).map((e) => e[1]),
+      [0, 1, 2, 3, 4],
+    )
+    assert(queue.every((v, i) => !i || v[0] > queue[i - 1][0]))
+    if (await p.locator('[data-act=openAlerts]').count()) {
+      await p.click('[data-act=openAlerts]')
+      await p.evaluate(() => {
+        const original = S.next
+        S.next = () => ({ name: 'asr', date: new Date(Date.now() + 100) })
+        scheduleBanner()
+        S.next = original
+      })
+      await p.waitForSelector('.prayerBanner')
+      assert.match(await p.innerText('.prayerBanner'), /Asr/)
+      await p.click('.prayerBanner')
+      await p.click('[data-act=openAlerts]')
+      assert.equal(await p.evaluate(() => st.foreground), false)
+    }
+    assert.deepEqual(errors, [])
+    console.log(
+      'Permission, iOS and absolute headings, wraparound, tilt, accuracy, turn, alignment and teardown passed',
+    )
+  } finally {
+    await browser.close()
+  }
+})().catch((e) => {
+  console.error(e)
+  process.exit(1)
+})
