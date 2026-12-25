@@ -1,7 +1,7 @@
-const { chromium } = require('playwright')
+const { chromium, firefox } = require('playwright')
 const assert = require('node:assert/strict')
 ;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome', headless: true })
+  const browser = process.env.FIREFOX ? await firefox.launch() : await chromium.launch({ channel: 'chrome', headless: true })
   let p = await browser.newPage({ viewport: { width: 390, height: 844 } })
   const errors = []
   p.on('pageerror', (e) => {
@@ -67,6 +67,29 @@ const assert = require('node:assert/strict')
     assert(events.includes('TRIGGER:-PT30M'))
     for (let m of events.matchAll(/UID:(\d{4}-\d\d-\d\d)dhuhr/g))
       assert.notEqual(new Date(m[1]).getUTCDay(), 5)
+    await click('reminders')
+    await p.uncheck('[value=dhuhr]')
+    await click('allFive')
+    assert.equal(await p.locator('#bellList input:checked').count(), 5)
+    assert.equal(await p.isChecked('#skipFri'), false)
+    await show('alerts')
+    for (const days of [30, 90, 365]) {
+      if (days !== 30) await click('reminders')
+      await p.selectOption('#days', String(days))
+      const download = p.waitForEvent('download')
+      await click('ics')
+      const calendar = require('fs').readFileSync(await (await download).path(), 'utf8')
+      const ids = [...calendar.matchAll(/UID:(.+)@sakinah.local/g)].map(m => m[1])
+      assert.equal(new Set(ids).size, ids.length)
+      assert.equal(calendar.match(/BEGIN:VEVENT/g).length, ids.length)
+      assert.equal(calendar.match(/BEGIN:VALARM/g).length, ids.length)
+      assert.equal(calendar.match(/TRIGGER:-PT0M/g).length, ids.length)
+      for (let i = 1; i < days; i++) {
+        const date = new Date(Date.UTC(2026, 11, 25 + i)).toISOString().slice(0, 10)
+        for (const name of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) assert(ids.includes(date + name))
+      }
+      console.log(days, 'days, unique prayer alarms', ids.length)
+    }
     await click('quran')
     await click('read:2:1')
     await click('readingOptions')
