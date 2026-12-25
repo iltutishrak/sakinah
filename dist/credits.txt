@@ -1,0 +1,40 @@
+Sakinah · Open source
+Original app code, logo, patterns and AI-assisted landscape released under MIT. The complete license is in the source archive. Third-party material keeps the following terms.
+
+Prayer engine · Batoul Apps Adhan JS 4.4.6, MIT
+https://github.com/batoulapps/adhan-js
+Time zone estimation · tz-lookup 6.1.25, CC0
+https://github.com/darkskyapp/tz-lookup
+Cities and country names · GeoNames, CC BY 4.0
+https://download.geonames.org/export/dump/  https://creativecommons.org/licenses/by/4.0/
+Modified by filtering fields, retaining selected search aliases, sorting by population and serializing cities5000 and countryInfo as JavaScript.
+Icons · Lucide 0.468.0, ISC / Feather MIT
+https://lucide.dev/
+Fonts · DM Sans and Amiri, SIL Open Font License 1.1, via Fontsource
+https://fontsource.org/fonts/dm-sans  https://fontsource.org/fonts/amiri
+See the licenses folder for bundled notices.
+
+Qur’an · Quran JSON 3.1.2 by Risan Bagja Pradana, CC BY-SA 4.0
+https://www.npmjs.com/package/quran-json/v/3.1.2
+https://creativecommons.org/licenses/by-sa/4.0/
+The data files use that same license. The Arabic, translation and transliteration strings are unchanged. The data is split by language and wrapped as JavaScript arrays for local use. Translations are interpretations of meaning.
+The following source credits are from the upstream release.
+
+## Data Source
+
+* The Uthmani Quran text is from [The Noble Qur'an Encyclopedia](https://quranenc.com/en/home).
+* The English transliteration is from [tanzil.net](https://tanzil.net/trans/en.transliteration).
+* The Bengali translation is authored by Muhiuddin Khan, and it's sourced from [tanzil.net](https://tanzil.net/trans/bn.bengali).
+* The English translation is authored by Umm Muhammad (Saheeh International), and it's sourced from [tanzil.net](https://tanzil.net/trans/en.sahih).
+* The Spanish translation is authored by Muhammad Isa García, and it's sourced from [tanzil.net](https://tanzil.net/trans/es.garcia).
+* The French translation is authored by Muhammad Hamidullah, and it's sourced from [tanzil.net](https://tanzil.net/trans/fr.hamidullah).
+* The Indonesian translation is authored by Indonesian Islamic Affairs Ministry, and it's sourced from [The Noble Qur'an Encyclopedia](https://quranenc.com/en/browse/indonesian_affairs).
+* The Russian translation is authored by Elmir Kuliev, and it's sourced from [tanzil.net](https://tanzil.net/trans/ru.kuliev).
+* The Swedish translation is authored by Knut Bernström, and it's sourced from [tanzil.net](https://tanzil.net/trans/sv.bernstrom).
+* The Turkish translation is authored by Turkish Directorate of Religious Affairs, and it's sourced from [tanzil.net](https://tanzil.net/trans/tr.diyanet).
+* The Urdu translation is authored by Abul A'la Maududi, and it's sourced from [tanzil.net](https://tanzil.net/trans/ur.maududi).
+* The Chinese translation is authored by Muhammad Makin, and it's sourced from [The Noble Qur'an Encyclopedia](https://quranenc.com/en/browse/chinese_makin).
+
+## License
+
+[CC-BY-SA 4.0](https://github.com/risan/quran-json/blob/master/LICENSE.txt) · [Risan Bagja Pradana](https://risanb.com)
