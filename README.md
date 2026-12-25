@@ -17,9 +17,9 @@ Deploy the contents of dist on any HTTPS static host to enable features such as 
 
 1. Open the live app in Chrome. Tap **Share → Add to Home Screen**, enable **Open as Web App** if offered and tap **Add**.
 2. Launch the new icon, confirm your city and compare the times with your mosque.
-3. Tap the bell. **Enable in-app alerts** shows a banner at the start of all five prayers while Sakinah is visible. Locking your phone or switching apps suspends these banners.
-4. When a host connects the [optional push service](push/README.md), **Enable all five notifications** lets you allow lock screen alerts on iOS 16.4 or later. Check for the test alert before relying on the service. Internet is required. Your phone calculates a year of times and refreshes them when opened after a week or when settings change. Open the app online after traveling and select your new location.
-5. If you choose the separate calendar export, use a dedicated calendar and remove overlaps to prevent duplicate reminders.
+3. On iOS 16.4 or later, tap the bell, choose **Enable all five notifications** and tap **Allow**. Check for the immediate test, then tap **Test in 30 seconds**, close Sakinah and lock your phone. If you miss it, check Settings → Notifications → Sakinah, Lock Screen and Focus. The alerts use notification sounds, without a full adhan.
+4. The [optional push service](push/README.md) needs an internet connection. Your phone calculates a year of times and refreshes them when opened after a week or when settings change. Open the app online after traveling and select your new location.
+5. If push is unavailable, **Enable in-app alerts** shows banners only while Sakinah is visible. If you choose the separate calendar export, use a dedicated calendar and remove overlaps to prevent duplicate reminders.
 
 ## Personalize the web app
 
@@ -34,7 +34,7 @@ Deploy the contents of dist on any HTTPS static host to enable features such as 
 
 - Today shows the next obligatory prayer, sunrise, a daily verse, an editable seven-day prayer log, and seasonal shortcuts. The date controls change the timetable. The live countdown always follows the current instant.
 - Qur’an includes all 114 surahs, ten translations and transliteration. Search by name, verse number like 2:255, or text. Use the book marker to resume and the bookmark for favorites. More includes a 30-juz plan.
-- Qibla → **Use live compass** follows your heading on supported phones. Allow motion access and hold the phone flat. The target is relative to true north, while some sensors report magnetic north. Check against a known direction. Use the manual bearing if sensors are unavailable. Use exact coordinates near the Kaaba.
+- Qibla → **Use live compass** follows your heading on supported phones. Allow motion access and hold the phone flat. The target is relative to true north, while some sensors report magnetic north. Use **Check against true north** to correct the heading only if you have an independent reference. This adjustment resets when you leave the compass. Use the manual bearing if sensors are unavailable. Use exact coordinates near the Kaaba.
 - Tasbih includes independent counters. More includes duʿas, the five pillars, a prayer outline, night times, a mosque search and the calendar.
 - Ramadan includes dawn and sunset estimates, fasting records and night worship resources. Hajj and Umrah include separate checklists and seven-count aids for tawaf and saʿi. Consult your official guide for sequencing and exceptions.
 - Wealth zakat accepts eligible amounts and a local nisab. Fitr takes the number covered and local rate. These are simplified estimates. No money is transferred or recorded.
@@ -49,7 +49,7 @@ Location, saved mosque times, reading position and practice records are in local
 ## Develop and verify
 
 - Run `node tests/core.cjs` with Node 20+ and full ICU. It checks content structure, time zones, date-line behavior, solstices, Asr, Isha, offsets, next-prayer rollover and Qibla. Fixed comparison values for December 25, 2026 use AlAdhan [Makkah](https://api.aladhan.com/v1/timings/25-12-2026?latitude=21.42664&longitude=39.82563&method=4) and [Dhaka](https://api.aladhan.com/v1/timings/25-12-2026?latitude=23.7104&longitude=90.40744&method=1&school=1), with a one-minute tolerance.
-- With Playwright and Chrome installed, serve dist on localhost and run `node tests/browser.cjs http://127.0.0.1:8000/` for a mobile regression test.
+- With Playwright and Chrome installed, serve dist on localhost and run `node tests/browser.cjs http://127.0.0.1:8000/` for a mobile regression test. Run tests/interaction.cjs the same way for simulated sensor, correction and reminder checks. Neither test replaces a real phone test.
 - Edit dist/schedule.js for calculations, dist/app.js for the dashboard, dist/daily.js for personal settings and scheduling, dist/tools.js for other screens and dist/labels.js for localization. Keep upstream scripture strings unchanged. Report suspected errors with the edition, source and verse number.
 - Increment the cache version in dist/sw.js, dist/tools.js and dist/daily.js when static assets change. Run `python3 release.py` to regenerate dist/sakinah.zip before publishing. It includes the project and omits the archive itself.
 - Contributions should include reproducible tests, primary references for religious guidance and screenshots for layout changes. Use fictional data for examples. Do not include user locations, worship records or secrets in reports.
