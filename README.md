@@ -11,7 +11,7 @@ Sakinah is a browser-based Muslim daily companion. The core app runs without an 
 3. Confirm your city, time zone, Asr rule and local mosque schedule. Settings include twelve calculation presets, per-time offsets, high-latitude and polar options, clock format and Hijri date adjustments.
 4. Select the bell to enable alerts. For calendar export, choose **All five at start** or customize each prayer. Choose 30, 90 or 365 days and import the downloaded .ics file into a calendar that handles VALARM. Check that notifications work. Replace events when changing location.
 
-Deploy the contents of dist on any HTTPS static host to enable features such as device location and service workers. On supported browsers, install from the browser menu. After the first successful service worker install, prayer tools, the city directory and Arabic scripture and translations for every interface language are available offline. Open other translations online first. Browser storage can be evicted. The extracted project includes every translation. Map searches, recitation links, official guidance and source downloads require a connection on the hosted app.
+Deploy the contents of dist on any HTTPS static host to enable features such as device location and service workers. On supported browsers, install from the browser menu. The app caches prayer tools first, then saves the city directory, Arabic scripture and translations for offline use. Verify offline readiness in More before disconnecting. Open other translations online first. Browser storage can be evicted. The extracted project includes every translation. Map searches, recitation links, official guidance and source downloads require a connection on the hosted app.
 
 ## iPhone with Chrome
 
@@ -20,6 +20,10 @@ Deploy the contents of dist on any HTTPS static host to enable features such as 
 3. On iOS 16.4 or later, tap the bell, choose **Enable all five notifications** and tap **Allow**. Check for the immediate test, then tap **Test in 30 seconds**, close Sakinah and lock your phone. If you miss it, check Settings → Notifications → Sakinah, Lock Screen and Focus. The alerts use notification sounds, without a full adhan.
 4. The [optional push service](push/README.md) needs an internet connection. Your phone calculates a year of times and refreshes them when opened after a week or when settings change. Open the app online after traveling and select your new location.
 5. If push is unavailable, **Enable in-app alerts** shows banners only while Sakinah is visible. If you choose the separate calendar export, use a dedicated calendar and remove overlaps to prevent duplicate reminders.
+
+## Update an older iPhone installation
+
+If Qibla still says “This diagram stays fixed as you turn”, open the Home Screen app online. Leave it open for about 20 seconds, close it fully using the app switcher, then reopen it. Keep the icon and saved data. You can also open [Live Qibla](https://iltutishrak.github.io/sakinah/qibla.html) directly in a browser. Browser and Home Screen copies may have separate settings. Allow motion access if prompted. **Live compass** appears only when the phone provides a usable heading.
 
 ## Personalize the web app
 
