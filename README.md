@@ -2,14 +2,23 @@
 
 Sakinah is a browser-based Muslim daily companion. It runs without an app account, API keys, a database or a build system. The original code is available under the MIT license. Read [credits](dist/credits.txt) for the separate licenses of the scripture datasets, city data, libraries, icons and fonts.
 
+[Open Sakinah](https://iltutishrak.github.io/sakinah/) · [GitHub](https://github.com/iltutishrak/sakinah)
+
 ## Start here
 
 1. Extract the complete source archive. Open [dist/index.html](dist/index.html) or serve the static files with `python3 -m http.server 8000 --directory dist --bind 127.0.0.1` and open http://127.0.0.1:8000/.
 2. Select the location in the header. **Makkah is the example until you choose a place.** Use device location, search the included GeoNames directory or supply latitude, longitude and an IANA time zone. Re-select when traveling. The app does not continuously track you.
 3. Confirm your city, time zone, Asr rule and local mosque schedule. Settings include twelve calculation presets, per-time offsets, high-latitude and polar options, clock format and Hijri date adjustments.
-4. Select the bell for a 30-day calendar download. Choose individual prayers and import the file into a calendar that handles VALARM. Check that notifications work. Replace events when changing location. Sakinah itself does not run a background alarm.
+4. Select the bell and choose **All five at start** or customize each prayer. Choose 30, 90 or 365 days and import the downloaded .ics file into a calendar that handles VALARM. Check that notifications work. Replace events when changing location. Sakinah itself does not run a background alarm.
 
 Deploy the contents of dist on any HTTPS static host to enable features such as device location and service workers. On supported browsers, install from the browser menu. After the first successful service worker install, prayer tools, the city directory and Arabic scripture and translations for every interface language are available offline. Open other translations online first. Browser storage can be evicted. The extracted project includes every translation. Map searches, recitation links, official guidance and source downloads require a connection on the hosted app.
+
+## iPhone with Chrome
+
+1. Open the live app in Chrome. Tap **Share → Add to Home Screen**, enable **Open as Web App** if offered and tap **Add**.
+2. Launch the new icon and confirm your location and prayer times. Use the bell, **All five at start**, **Calendar length** and **Download .ics**.
+3. Create a separate Sakinah calendar in Apple Calendar. If the file only previews, email it to yourself and open the attachment in Apple Mail. Choose **Add All** if available and select Sakinah.
+4. Allow Calendar notifications in Settings. Check tomorrow for five prayers with alerts at the event time. Replace the dedicated calendar when the period ends or your city or calculation settings change. Alerts use calendar sounds, without a full adhan.
 
 ## Personalize the web app
 
