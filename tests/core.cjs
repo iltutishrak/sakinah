@@ -78,3 +78,25 @@ console.log(
   cities.length,
   'cities.',
 )
+
+// Independent check: project the Kaaba's Earth-centred position on the local east/north plane.
+const rad = Math.PI / 180
+const xyz = (lat, lon) => [
+  Math.cos(rad * lat) * Math.cos(rad * lon),
+  Math.cos(rad * lat) * Math.sin(rad * lon),
+  Math.sin(rad * lat),
+]
+const target = xyz(21.4225241, 39.8261818)
+const dotTarget = (v) => v.reduce((sum, x, i) => sum + x * target[i], 0)
+let largest = 0
+for (const c of cities) {
+  const east = xyz(0, c[3] + 90),
+    north = xyz(c[2] + 90, c[3])
+  const expected = Math.atan2(dotTarget(east), dotTarget(north)) / rad
+  const err = Math.abs(((S.qibla(c) - expected + 540) % 360) - 180)
+  assert(err < 0.001, c[0] + ' direction error ' + err)
+  largest = Math.max(largest, err)
+}
+console.log(cities.length, 'independent Qibla bearings, largest difference in degrees', largest)
+for (const c of [seattle, dhaka, find('London'), find('Sydney')])
+  console.log(c[0], S.qibla(c).toFixed(2))
