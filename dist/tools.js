@@ -266,9 +266,11 @@ function fasting() {
 function reminders() {
   dialog(
     t.reminders,
-    `<div class="stack">${placeBtn()}<p>Choose prayers and import a calendar file for the next 30 days. Your calendar handles alerts even when Sakinah is closed.</p>
+    `<div class="stack">${placeBtn()}<p>Import the file into your calendar for alerts even when Sakinah is closed.</p>
+ ${btn('allFive', 'All five at start', 'chip')}
  ${personalAlerts()}
- ${btn('ics', icon('download') + 'Download .ics', 'primary')}<small>Confirm notifications in your calendar. After moving or changing settings, replace old events. Changing the selection here cannot remove events already imported.</small></div>`,
+ <label class="line row">Calendar length<select id="days">${options({30:'30 days',90:'90 days',365:'365 days'},30)}</select></label>
+ ${btn('ics', icon('download') + 'Download .ics', 'primary')}<small>On iPhone, import into a separate Sakinah calendar. If you only see a preview, email the file to yourself and open it in Apple Mail. Check tomorrow’s alerts and allow Calendar notifications. Replace the calendar when it ends or you change cities or settings.</small></div>`,
   )
   $('#skipFri').onchange = (e) => {
     st.skipFri = e.target.checked
@@ -277,6 +279,7 @@ function reminders() {
   $('#bellList').onchange = () => {
     st.leads = Object.fromEntries(S.prayers.map((k) => [k, +$('#lead-' + k).value]))
     st.bells = [...document.querySelectorAll('#bellList input:checked')].map((e) => e.value)
+    if (st.bells.length) $('#bellList small')?.remove()
     save()
     if (page === 'today') {
       schedule()
@@ -293,8 +296,10 @@ function ics() {
   st.leads = Object.fromEntries(S.prayers.map((k) => [k, +$('#lead-' + k).value]))
   save()
   const events = []
-  for (let i = 0; i < 30; i++) {
-    const key = S.shift(today(), i),
+  const start = today()
+  const days = +$('#days').value
+  for (let i = 0; i < days; i++) {
+    const key = S.shift(start, i),
       r = S.calc(key, st)
     if (!r.valid) return toast('Some dates have no valid times. Check your settings.')
     for (const { name, date } of r.events) {
@@ -526,6 +531,14 @@ const routes = {
   settings,
   language,
   reminders,
+  allFive() {
+    for (const box of document.querySelectorAll('#bellList input')) {
+      box.checked = true
+      $('#lead-' + box.value).value = '0'
+    }
+    st.skipFri = $('#skipFri').checked = false
+    $('#bellList').onchange()
+  },
   ics,
   about,
   calendar,
@@ -667,7 +680,7 @@ async function cacheSelectedTranslation() {
   if (locales[lang] || !translations[lang] || !('caches' in window)) return
   try {
     const url = 'data/' + lang + '.js'
-    const cache = await caches.open('sakinah-static-v3')
+    const cache = await caches.open('sakinah-static-v4')
     if (!(await cache.match(url))) await cache.add(url)
   } catch {
     console.warn('Translation not saved offline.')
