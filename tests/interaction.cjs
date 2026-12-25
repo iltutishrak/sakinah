@@ -14,15 +14,14 @@ const { chromium, firefox } = require('playwright'),
     assert.match(await p.innerText('#steer'), /Choose/)
     await p.click('#sensorControl button')
     await p.fill('#find', 'Dhaka')
-    await p.locator('.place').first().click()
-    const bearing = await p.evaluate(() => {
+    await p.evaluate(() => {
       Object.defineProperty(window, 'DeviceOrientationEvent', {
         value: { requestPermission: async () => 'denied' },
         configurable: true,
       })
-      return S.qibla(st.city)
     })
-    await p.click('#followPhone')
+    await p.locator('.place').first().click()
+    const bearing = await p.evaluate(() => S.qibla(st.city))
     assert.match(await p.innerText('#sensorInfo'), /access is off/)
     await p.evaluate(() => (DeviceOrientationEvent.requestPermission = async () => 'granted'))
     await p.click('#followPhone')
@@ -65,10 +64,25 @@ const { chromium, firefox } = require('playwright'),
     assert.match(await p.innerText('#steer'), /Facing/)
     if (process.env.SCREENSHOTS)
       await p.screenshot({ path: process.env.SCREENSHOTS + '/live-qibla.png' })
-    await p.click('#sensorControl button')
+    await p.click('nav [data-act=today]')
     await emit(90)
-    assert.match(await p.innerText('#azimuth'), /Manual/)
-    await p.click('#followPhone')
+    await p.click('nav [data-act=qibla]')
+    assert.match(await p.innerText('#steer'), /Finding/)
+    assert.equal(await p.locator('#followPhone').count(), 0)
+    await emit(bearing)
+    assert.match(await p.innerText('#steer'), /Facing/)
+    await p.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: true })
+      document.dispatchEvent(new Event('visibilitychange'))
+      Object.defineProperty(document, 'hidden', { configurable: true, value: false })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    assert.match(await p.innerText('#steer'), /Finding/)
+    await emit(bearing + 45)
+    assert.match(await p.innerText('#steer'), /45° left/)
+    await p.click('nav [data-act=today]')
+    await p.evaluate(() => delete DeviceOrientationEvent.requestPermission)
+    await p.click('nav [data-act=qibla]')
     await p.evaluate(
       (bearing) =>
         window.dispatchEvent(
