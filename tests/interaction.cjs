@@ -1,9 +1,11 @@
-const { chromium, firefox } = require('playwright'),
+const { chromium, firefox, webkit } = require('playwright'),
   assert = require('node:assert/strict')
 ;(async () => {
-  const browser = process.env.FIREFOX
-    ? await firefox.launch()
-    : await chromium.launch({ channel: 'chrome' })
+  const browser = process.env.WEBKIT
+    ? await webkit.launch()
+    : process.env.FIREFOX
+      ? await firefox.launch()
+      : await chromium.launch({ channel: 'chrome' })
   try {
     const p = await browser.newPage({ viewport: { width: 390, height: 844 } }),
       errors = []
@@ -38,7 +40,9 @@ const { chromium, firefox } = require('playwright'),
           ),
         { h, extra },
       )
+    assert(!(await p.isVisible('#liveBadge')))
     await emit(359)
+    assert(await p.isVisible('#liveBadge'))
     await emit(1)
     assert((await p.locator('.dial').getAttribute('style')).includes('-361'))
     assert.match(await p.innerText('#steer'), /left/)
