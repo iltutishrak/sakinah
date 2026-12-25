@@ -184,12 +184,13 @@ function go(to) {
   window.scrollTo(0, 0)
 }
 function home() {
+  releaseCompass()
   activeDay = today()
   logDay = null
   dateKey = activeDay
   upcoming = S.next(new Date(), st)
   const ok = S.calc(activeDay, st).valid
-  main.innerHTML = `<section class="hero"><div class="heroInk">
+  main.innerHTML = `<div class="dayStart"><section class="hero"><div class="heroInk">
  <div class="eyebrow"><span></span>${t.next}${!st.chosen ? ' · Makkah' : ''}${upcoming && upcoming.key > activeDay ? ' · ' + t.tomorrow : ''}</div>
  ${
    ok && upcoming
@@ -198,10 +199,12 @@ function home() {
      : `<h2>Check your calculation settings</h2>${btn('settings', t.settings, 'chip')}`
  }
  </div></section>
+ <section id="homeQibla"></section></div>
  ${season(activeDay)}<section id="schedule"></section>
  <div class="panels"><section class="panel verse" id="daily"></section>
  <section class="panel shortcuts"><h2>${t.quick}</h2>${tiles()}</section></div>
  <section class="panel tracker" id="tracker"></section>`
+  qiblaPage(true)
   schedule()
   daily()
   tracking()

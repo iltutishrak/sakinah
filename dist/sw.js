@@ -1,5 +1,5 @@
 // Only cache this app's own public static files. No user data goes into the cache.
-const version = 'sakinah-static-v8'
+const version = 'sakinah-static-v9'
 const paths = [
   './',
   'index.html',

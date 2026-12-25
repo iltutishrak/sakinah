@@ -1583,7 +1583,7 @@ body:has(main[data-paper='sand']),
   display: block;
 }
 .following .dial {
-  transition: transform 110ms linear;
+  will-change: transform;
 }
 .aligned .dial {
   box-shadow:
@@ -1667,4 +1667,92 @@ body:has(main[data-paper='sand']),
   height:8px;
   border-radius:50%;
   background:#168365;
+}
+
+/* One live readout in both the Today layout and the expanded view. */
+.dayStart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 36%);
+  gap: 20px;
+}
+.dayStart .hero { background-size: cover; }
+#homeQibla { display: grid; }
+.compactCompass {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(17px, 2vw, 24px);
+  padding: 22px;
+  background: linear-gradient(125deg, #f4f1ff, white 58%);
+}
+.expandDial { border-radius: 50%; }
+.expandCompass {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  color: var(--accent);
+}
+.compactCompass .dial {
+  width: clamp(122px, 11vw, 150px);
+  border-width: 1px;
+  box-shadow: 0 0 0 5px #eeebfb;
+}
+.compactCompass.aligned .dial {
+  box-shadow: 0 0 0 4px #d2f5e9, 0 0 0 6px #21936f;
+}
+.compactCompass .dial:before { inset: 5px; }
+.compactCompass .dial b { font-size: 12px; line-height: 1; }
+.compactCompass .hand { width: 3px; height: 47%; }
+.compactCompass .hand:before { width: 7px; height: 7px; border-width: 3px; }
+.compactCompass .kaaba {
+  width: 17px;
+  height: 17px;
+  top: -6px;
+  left: -7px;
+  border-radius: 3px;
+  box-shadow: inset -5px 0 #0003;
+}
+.compactCompass .indexMark {
+  top: -12px;
+  border-width: 7px;
+  border-top-width: 11px;
+  left: calc(50% - 7px);
+}
+.compassMeta, .compassPage #steer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.compactCompass .compassMeta {
+  color: var(--accent);
+  justify-content: flex-start;
+  margin-bottom: 6px;
+}
+.compactCompass #liveBadge { margin: 0; }
+.compactCompass #steer { font-size: clamp(18px, 4.8vw, 21px); line-height: 1.22; }
+.compactCompass #sensorInfo { color: var(--muted); font-size: 15px; line-height: 1.35; }
+#azimuth:empty, #sensorInfo:empty { display: none; }
+.compassPage #sensorInfo { margin: 12px auto 0; }
+#sensorControl:not(:empty) { margin-top: 12px; }
+.compactCompass .primary { font-size: 14px; padding: 7px; min-height: 44px; }
+@media(max-width: 1010px) {
+  .dayStart { grid-template-columns: 1fr; gap: 14px; }
+  .dayStart .hero { background-size: 100% 116%; }
+  .compactCompass {
+    padding: 15px clamp(16px, 5vw, 38px);
+    gap: clamp(19px, 6vw, 42px);
+  }
+  .compactCompass .dial { width: clamp(106px, 32vw, 145px); }
+}
+@media(max-width: 620px) {
+  .dayStart .hero { background-size: auto 100%; }
+  .compactCompass { min-height: 167px; }
+}
+@media(max-width: 370px) {
+  .compactCompass { padding-inline: 13px; gap: 15px; }
+  .compactCompass .dial { width: 100px; }
+  .compactCompass .primary svg { display: none; }
+  .expandCompass { top: 0; inset-inline-end: 0; }
 }
