@@ -54,7 +54,7 @@ test('signed encrypted push request, no network', async () => {
   try {
     globalThis.fetch = async (url, r) => {
       assert.equal(url, sub.endpoint)
-      assert.equal(r.redirect, 'error')
+      assert.equal(r.redirect, 'manual')
       assert.match(r.headers.authorization, /^vapid t=/)
       assert.equal(r.headers['content-encoding'], 'aes128gcm')
       assert.equal(r.body.byteLength, 4096)
@@ -102,4 +102,26 @@ test('retry transient errors, discard expired subscriptions', async () => {
   mock(410)
   await d.alarm()
   assert.equal(entry(), null)
+})
+
+test('lock screen test runs on an alarm and preserves the upcoming prayer', async () => {
+  const { d, change, mock, alarm, sent, events } = await fresh()
+  mock()
+  const later = events.slice(1)
+  await change('enable', later)
+  const before = Date.now()
+  assert.equal((await change('test')).status, 200)
+  assert(alarm() >= before + 30000 && alarm() <= Date.now() + 30000)
+  assert.equal((await change('test')).status, 429)
+  const original = Date.now,
+    at = alarm()
+  try {
+    Date.now = () => at + 5
+    await d.alarm()
+    assert.equal(sent.length, 2)
+    assert.equal(sent[1].delayed, true)
+    assert.equal(alarm(), later[0][0])
+  } finally {
+    Date.now = original
+  }
 })

@@ -8,6 +8,7 @@
     "ORIGINS": "https://iltutishrak.github.io,https://sakinah-daily-prayer.comelystarfish32.chatgpt.site",
     "SUBJECT": "https://iltutishrak.github.io/sakinah/"
   },
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "250526", "simple": { "limit": 60, "period": 60 } }],
   "durable_objects": { "bindings": [ { "name": "DEVICES", "class_name": "PrayerDevice" } ] },
   "migrations": [ { "tag": "v1", "new_sqlite_classes": ["PrayerDevice"] } ]
 }

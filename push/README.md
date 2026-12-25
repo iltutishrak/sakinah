@@ -7,9 +7,9 @@ The service removes each expired or disabled subscription and clears each finish
 ## Hosting
 
 1. In this directory, use Node 22+ and pnpm. Install with `pnpm install --frozen-lockfile` and run `pnpm test`. The tests mock the delivery endpoint. Use `pnpm exec wrangler deploy --dry-run` to validate the bundle.
-2. Configure your own allowed HTTPS origins and support URL in wrangler.jsonc. Use a dedicated app origin where possible. Sign in with `pnpm exec wrangler login` and deploy with `pnpm run deploy`. For a public deployment configure rate limits on the device endpoint and monitor quota usage.
+2. Configure your own allowed HTTPS origins and support URL in wrangler.jsonc. Use a dedicated app origin where possible. Sign in with `pnpm exec wrangler login` and deploy with `pnpm run deploy`. The device endpoint limits requests by client IP. Monitor quotas and adjust the limits for your host.
 3. For a new service only, run `node key.mjs | pnpm exec wrangler secret put VAPID`. Do not print, log, commit or regenerate this secret on updates. Changes break existing subscriptions.
 4. Check GET /key with your app Origin header. Set deliveryOrigin in dist/alerts.js to your HTTPS Worker origin without a trailing slash. Update the service worker cache version and publish the app. The empty origin intentionally enables foreground-only mode.
-5. On an iPhone running iOS 16.4 or later, add the site to the Home Screen, launch there, choose a city and tap the bell. Opt into all five alerts, allow notifications and check for the test. Check actual delivery at a prayer time with the screen locked. Verify schedule changes and disabling. Confirm Focus settings and avoid overlapping calendar alerts.
+5. On an iPhone running iOS 16.4 or later, add the site to the Home Screen, launch there, choose a city and tap the bell. Opt into all five alerts, allow notifications and check for the test. Tap **Test in 30 seconds**, dismiss the app and lock your screen. Check actual delivery again at a prayer time. Verify schedule changes and disabling. Confirm Focus settings and avoid overlapping calendar alerts.
 
 Read the [WebKit installation notes](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) and [alarm documentation](https://developers.cloudflare.com/durable-objects/api/alarms/).

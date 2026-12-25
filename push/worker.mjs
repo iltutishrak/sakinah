@@ -82,9 +82,18 @@ export default {
         req.method === 'POST' &&
         req.headers.get('Content-Type') === 'application/json'
       ) {
-        const size = Number(req.headers.get('Content-Length'))
-        if (!size || size > 48000) return failure(413)
-        const body = await req.json()
+        const limiter = await env.LIMIT.limit({ key: req.headers.get('CF-Connecting-IP') || 'unknown' })
+        if (!limiter.success) return new Response('{}', { status: 429, headers })
+        // HTTP/2 clients can omit Content-Length. Bound the actual incoming bytes.
+        const bytes = new Uint8Array(48000)
+        let size = 0
+        if (!req.body) return failure(400)
+        for await (const chunk of req.body) {
+          if (size + chunk.length > bytes.length) return failure(413)
+          bytes.set(chunk, size)
+          size += chunk.length
+        }
+        const body = JSON.parse(new TextDecoder().decode(bytes.subarray(0, size)))
         if (!validate(body, Date.now())) return failure(400)
         const id = b64(
           await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body.sub.endpoint)),
@@ -100,7 +109,7 @@ export default {
         headers: { ...headers, 'Content-Type': 'application/json' },
       })
     } catch {
-      return new Response('{}', { status: 503, headers })
+      return new Response(JSON.stringify({ok:false,reason:'storage-unavailable'}), { status: 503, headers })
     }
   },
 }
@@ -119,7 +128,7 @@ export class PrayerDevice {
     )
     const res = await fetch(sub.endpoint, {
       ...message,
-      redirect: 'error',
+      redirect: 'manual',
       signal: AbortSignal.timeout(8000),
     })
     return res.status
@@ -140,13 +149,14 @@ export class PrayerDevice {
       }
       if (!last && action !== 'enable') return failure(410)
       const now = Date.now()
-      if (last && now - last.modified < 10000 && ['test', 'enable'].includes(action)) return failure(429)
-      if (action === 'enable' || action === 'test') {
+      if (last && now - last.modified < 10000 && action === 'enable') return failure(429)
+      if (action === 'test' && last.events.some(([, index]) => index === -1)) return failure(429)
+      if (action === 'enable') {
         let code
         try {
           code = await this.send(sub, { test: true, at: now })
         } catch {
-          return failure(503)
+          return json({ok:false,reason:'push-unavailable'},503)
         }
         if (code === 404 || code === 410) {
           await this.clear()
@@ -155,6 +165,10 @@ export class PrayerDevice {
         if (code < 200 || code >= 300) return failure(502)
       }
       const queue = action === 'test' ? last.events : events
+      // Use the exact same alarm and delivery path as a prayer, including when the app is closed.
+      if (action === 'test') queue.push([now + 30000, -1])
+      if (action === 'sync') queue.push(...last.events.filter(([, index]) => index === -1))
+      queue.sort((a, b) => a[0] - b[0])
       await this.db.put('schedule', { sub, events: queue, modified: now })
       await this.db.setAlarm(queue[0][0])
       return json({ ok: true, next: queue[0][0] })
@@ -171,7 +185,10 @@ export class PrayerDevice {
         if (now - at < 5 * minute) {
           let status
           try {
-            status = await this.send(entry.sub, { at, prayer })
+            status = await this.send(
+              entry.sub,
+              prayer === -1 ? { at, test: true, delayed: true } : { at, prayer },
+            )
           } catch {
             status = 503
           }
