@@ -1,5 +1,5 @@
 // Only cache this app's own public static files. No user data goes into the cache.
-const version = 'sakinah-static-v5'
+const version = 'sakinah-static-v6'
 const paths = [
   './',
   'index.html',
@@ -76,7 +76,11 @@ self.addEventListener('push', (event) => {
   const test = data?.test || !name
   event.waitUntil(
     self.registration.showNotification(test ? 'Sakinah' : name + ' · Sakinah', {
-      body: test ? 'Your prayer notifications are connected.' : 'It’s time for ' + name + '.',
+      body: data?.delayed
+        ? 'Your 30-second reminder test worked.'
+        : test
+          ? 'Your prayer notifications are connected.'
+          : 'It’s time for ' + name + '.',
       tag: 'sakinah-' + (data?.at || Date.now()),
       icon: new URL('icon-192.png', self.registration.scope).href,
     }),

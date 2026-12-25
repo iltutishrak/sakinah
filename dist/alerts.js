@@ -1,6 +1,6 @@
 'use strict'
 // Set only after provisioning the corresponding push/ worker.
-const deliveryOrigin = ''
+const deliveryOrigin = 'https://sakinah-prayers.sakinah-prayer-delivery.workers.dev'
 const pushCapable =
   'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && isSecureContext
 const iosBrowser =
@@ -89,7 +89,8 @@ async function initDelivery() {
       esc(new Date(st.direct.until).toLocaleDateString()) +
       '. Refreshes when you open Sakinah.</small>' +
       (note ? '<small>' + note + '</small>' : '') +
-      btn('retryPush', needsUpdate ? 'Update schedule' : 'Send test notification', 'chip') +
+      btn('retryPush', needsUpdate ? 'Update schedule' : 'Test in 30 seconds', 'chip') +
+      '<small>To check background delivery, start a test and lock your phone. Allow notifications on the Lock Screen in Settings.</small>' +
       btn('stopPush', 'Turn off notifications', 'txt')
   } else if (note) {
     out.innerHTML =
@@ -123,6 +124,10 @@ async function updatePush(action, quiet = false) {
   if (pendingPush || !deliveryOrigin) return
   pendingPush = true
   pushError = ''
+  if (modal.open)
+    $('#delivery')
+      ?.querySelectorAll('button')
+      .forEach((b) => (b.disabled = true))
   let sub
   const mark = configMark(),
     city = st.city[0]
@@ -163,7 +168,8 @@ async function updatePush(action, quiet = false) {
       await sub.unsubscribe()
       throw Error('Subscription expired. Enable notifications again.')
     }
-    if (response.status === 429) throw Error('Wait ten seconds before another test.')
+    if (response.status === 429)
+      throw Error('A test may already be pending. Wait one minute and try again.')
     if (!response.ok || !(await response.json()).ok)
       throw Error('The reminder service could not confirm this change. Retry from the bell.')
     if (action === 'disable') {
@@ -176,13 +182,17 @@ async function updatePush(action, quiet = false) {
       save()
       scheduleBanner()
     }
+    if (action === 'test')
+      pushError = 'Test scheduled for 30 seconds from now. Lock your phone to check it.'
     if (!quiet)
       toast(
         action === 'disable'
           ? 'Notifications turned off.'
           : action === 'sync'
             ? 'Schedule updated.'
-            : 'Test sent. Check your notifications.',
+            : action === 'test'
+              ? 'Test scheduled. Lock your phone now.'
+              : 'Test sent. Check your notifications.',
       )
   } catch (e) {
     pushError =

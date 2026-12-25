@@ -1640,3 +1640,4 @@ body:has(main[data-paper='sand']),
   box-shadow: 0 8px 34px #29155944;
   z-index: 500;
 }
+#northCheck[hidden], #resetNorth[hidden] { display: none; }

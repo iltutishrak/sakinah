@@ -18,7 +18,11 @@ function qiblaPage() {
     <div><h2 id="steer" class="centerTools"></h2><small id="azimuth" dir="ltr"></small></div>
     <p id="sensorInfo" role="status"></p>
     <div id="sensorControl"></div>
-    <small>Hold your phone flat, away from magnets. Your sensor may use magnetic north. Check against a known direction.</small>
+    <small>Hold your phone flat and away from magnets. The green ring means you are within 5° of the target according to the sensor.</small>
+    <details id="northCheck" hidden><summary>Check against true north</summary>
+    <p>Your sensor may use magnetic north. Point the top of your screen along a known true north line, then tap below. This correction lasts for this visit to the compass.</p>
+    <button type="button" class="chip" id="calibrate">Set this direction as true north</button>
+    <button type="button" class="txt" id="resetNorth" hidden>Reset correction</button></details>
     ${st.city[0] === 'Makkah' ? '<small>Near the Kaaba, use your exact location instead of a city center.</small>' : ''}
     </div></section>`
   const card = $('#compassCard'),
@@ -27,6 +31,8 @@ function qiblaPage() {
     title = $('#steer'),
     sub = $('#azimuth'),
     control = $('#sensorControl')
+  let correction = 0,
+    raw = null
   const label = 'Qibla ' + bearing.toFixed(1) + '° true'
   let heading = null,
     timeout,
@@ -35,6 +41,10 @@ function qiblaPage() {
     pending = false
   function stop() {
     active = false
+    raw = null
+    correction = 0
+    $('#northCheck').hidden = true
+    $('#resetNorth').hidden = true
     clearTimeout(timeout)
     window.removeEventListener('deviceorientationabsolute', read)
     window.removeEventListener('deviceorientation', read)
@@ -73,7 +83,7 @@ function qiblaPage() {
     const poor =
       ios &&
       (event.webkitCompassAccuracy < 0 ||
-        event.webkitCompassAccuracy > 25 ||
+        event.webkitCompassAccuracy > 20 ||
         event.webkitCompassHeading < 0)
     const tilted = Math.abs(event.beta || 0) > 40 || Math.abs(event.gamma || 0) > 40
     if (poor || tilted) {
@@ -84,15 +94,33 @@ function qiblaPage() {
         : 'Move away from metal and rotate your phone slowly.'
       sub.textContent = label
       dial.style.opacity = '.35'
+      raw = null
+      $('#northCheck').hidden = true
       heading = null
       return
     }
     dial.style.opacity = ''
     arm()
     const angle = screen.orientation?.angle ?? window.orientation ?? 0
-    const sample = wrapAngle((ios ? event.webkitCompassHeading : 360 - event.alpha) + angle)
+    raw = wrapAngle((ios ? event.webkitCompassHeading : 360 - event.alpha) + angle)
+    $('#northCheck').hidden = false
+    renderHeading()
+  }
+  $('#calibrate').onclick = () => {
+    if (!active || raw === null) return
+    correction = turnAngle(-raw)
+    $('#resetNorth').hidden = false
+    renderHeading()
+  }
+  $('#resetNorth').onclick = () => {
+    correction = 0
+    $('#resetNorth').hidden = true
+    if (raw !== null) renderHeading()
+  }
+  function renderHeading() {
+    const sample = wrapAngle(raw + correction)
     dial.style.transition = heading === null ? 'none' : ''
-    heading = heading === null ? sample : heading + turnAngle(sample - heading) * 0.38
+    heading = heading === null ? sample : heading + turnAngle(sample - heading)
     const delta = turnAngle(bearing - heading)
     const aligned = Math.abs(delta) <= 5
     card.classList.toggle('aligned', aligned)
@@ -100,7 +128,8 @@ function qiblaPage() {
     title.textContent = aligned
       ? 'Facing Qibla'
       : 'Turn ' + Math.round(Math.abs(delta)) + '° ' + (delta < 0 ? 'left' : 'right')
-    sub.textContent = label + ' · Heading ' + wrapAngle(Math.round(heading)) + '°'
+    sub.textContent =
+      label + ' · Heading ' + wrapAngle(Math.round(heading)) + '°' + (correction ? ' · Corrected' : '')
     const tip = aligned
       ? 'Keep the Kaaba marker at the top.'
       : 'Turn until the Kaaba marker reaches the top.'
@@ -142,7 +171,8 @@ function qiblaPage() {
     if (active) {
       clearTimeout(timeout)
       if (!document.hidden) {
-        heading = null
+        heading = raw = null
+        $('#northCheck').hidden = true
         arm()
         title.textContent = 'Finding north…'
         card.classList.remove('aligned')
