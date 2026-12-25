@@ -93,17 +93,6 @@ function bookmarks() {
       '<p>Tap a bookmark beside a verse to save it here.</p>',
   )
 }
-function qiblaPage() {
-  const bearing = S.qibla(st.city)
-  main.innerHTML = `<section class="narrow center"><h1>${t.qibla}</h1><div class="panel stack">
- <div>${placeBtn()}</div>
- <div class="dial" dir="ltr"><b>N</b><b>E</b><b>S</b><b>W</b><div class="hand" style="transform:rotate(${bearing}deg)"><div class="kaaba"></div></div></div>
- <h2 class="centerTools">${bearing.toFixed(1)}° from true north</h2>
- <p>Align N with true north using a compass. Face the Kaaba marker. This diagram stays fixed as you turn.</p>
- <small>${st.city[2].toFixed(4)}, ${st.city[3].toFixed(4)} · ${esc(zone())}</small>
- ${!st.chosen || st.city[0] === 'Makkah' ? '<p class="note">Use your exact location. A city center direction can be misleading near the Kaaba.</p>' : ''}
- ${btn('location', t.change, 'primary')}</div></section>`
-}
 const phrases = [
   ['سُبْحَانَ اللَّهِ', 'SubhanAllah', 'Glory be to Allah'],
   ['الْحَمْدُ لِلَّهِ', 'Alhamdulillah', 'All praise belongs to Allah'],
@@ -266,12 +255,13 @@ function fasting() {
 function reminders() {
   dialog(
     t.reminders,
-    `<div class="stack">${placeBtn()}<p>Import the file into your calendar for alerts even when Sakinah is closed.</p>
+    `<div class="stack">${placeBtn()}${alertsPanel()}<strong>Optional calendar export</strong><small>These settings apply only to calendar downloads.</small>
  ${btn('allFive', 'All five at start', 'chip')}
  ${personalAlerts()}
  <label class="line row">Calendar length<select id="days">${options({30:'30 days',90:'90 days',365:'365 days'},30)}</select></label>
  ${btn('ics', icon('download') + 'Download .ics', 'primary')}<small>On iPhone, import into a separate Sakinah calendar. If you only see a preview, email the file to yourself and open it in Apple Mail. Check tomorrow’s alerts and allow Calendar notifications. Replace the calendar when it ends or you change cities or settings.</small></div>`,
   )
+  initDelivery()
   $('#skipFri').onchange = (e) => {
     st.skipFri = e.target.checked
     save()
@@ -283,7 +273,7 @@ function reminders() {
     save()
     if (page === 'today') {
       schedule()
-      $('.glass').innerHTML = icon(st.bells.includes(upcoming?.name) ? 'bell-ring' : 'bell')
+      $('.glass').innerHTML = icon((st.direct || st.foreground || st.bells.includes(upcoming?.name)) ? 'bell-ring' : 'bell')
     }
   }
 }
@@ -497,7 +487,7 @@ function about() {
   dialog(
     'About Sakinah',
     `<div class="stack"><p>Prayer times use ${external('https://github.com/batoulapps/adhan-js', 'Adhan JS')} and your selected time zone. They are estimates. City centers, twilight rules and local conventions can affect results. Verify with your mosque. This app has no formal scholarly certification.</p>
- <p>Coordinates, bookmarks and worship logs stay in this browser. No app account, advertising or analytics. Device location is used only on request. External links are subject to their own privacy policies.</p>
+ <p>Coordinates, bookmarks and worship logs stay in this browser. No app account, advertising or analytics. Device location is used only on request. Optional direct alerts send your push subscription and prayer times to the delivery service. Turn them off in Reminders to delete the schedule. External links are subject to their own privacy policies.</p>
  <p>Qur’an text and translations from ${external('https://github.com/risan/quran-json', 'Risan Bagja Pradana · Quran JSON 3.1.2')} (CC BY-SA 4.0). Cities adapted from ${external('https://www.geonames.org/', 'GeoNames')} (CC BY 4.0).</p>
  <a class="txt" href="credits.txt" target="_blank">Translation credits & licenses</a>
  <a class="chip" href="${sourceLink}" download>${icon('download')}Open-source project · ZIP</a>
@@ -531,6 +521,16 @@ const routes = {
   settings,
   language,
   reminders,
+  openAlerts() {
+    st.foreground=!st.foreground
+    save()
+    scheduleBanner()
+    initDelivery()
+    toast(st.foreground?'All five in-app alerts on while open.':'In-app alerts off.')
+  },
+  enablePush:()=>updatePush('enable'),
+  stopPush:()=>updatePush('disable'),
+  retryPush:()=>updatePush(st.direct.mark!==configMark()||st.direct.until<Date.now()?'sync':'test'),
   allFive() {
     for (const box of document.querySelectorAll('#bellList input')) {
       box.checked = true
@@ -668,6 +668,7 @@ document.addEventListener('click', (e) => {
       )
       break
     case 'confirmErase':
+      if(st.direct || pendingPush)return toast('Turn off direct notifications from the bell before clearing data.')
       localStorage.removeItem(storage)
       location.reload()
       break
@@ -680,7 +681,7 @@ async function cacheSelectedTranslation() {
   if (locales[lang] || !translations[lang] || !('caches' in window)) return
   try {
     const url = 'data/' + lang + '.js'
-    const cache = await caches.open('sakinah-static-v4')
+    const cache = await caches.open('sakinah-static-v5')
     if (!(await cache.match(url))) await cache.add(url)
   } catch {
     console.warn('Translation not saved offline.')

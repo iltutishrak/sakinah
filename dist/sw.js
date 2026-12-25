@@ -1,5 +1,5 @@
 // Only cache this app's own public static files. No user data goes into the cache.
-const version = 'sakinah-static-v4'
+const version = 'sakinah-static-v5'
 const paths = [
   './',
   'index.html',
@@ -16,6 +16,8 @@ const paths = [
   'schedule.js',
   'app.js',
   'icons.js',
+  'alerts.js',
+  'compass.js',
   'tools.js',
   'daily.js',
   'labels.js',
@@ -61,6 +63,33 @@ self.addEventListener('fetch', (e) => {
       const result = await fetch(e.request)
       if (result.ok) await cache.put(relative, result.clone())
       return result
+    })(),
+  )
+})
+
+self.addEventListener('push', (event) => {
+  let data = {}
+  try {
+    data = event.data.json()
+  } catch {}
+  const name = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'][data?.prayer]
+  const test = data?.test || !name
+  event.waitUntil(
+    self.registration.showNotification(test ? 'Sakinah' : name + ' · Sakinah', {
+      body: test ? 'Your prayer notifications are connected.' : 'It’s time for ' + name + '.',
+      tag: 'sakinah-' + (data?.at || Date.now()),
+      icon: new URL('icon-192.png', self.registration.scope).href,
+    }),
+  )
+})
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window' })
+      const app = windows.find((w) => w.url.startsWith(self.registration.scope))
+      if (app) return app.focus()
+      return self.clients.openWindow(self.registration.scope)
     })(),
   )
 })

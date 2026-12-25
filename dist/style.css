@@ -1549,3 +1549,94 @@ body:has(main[data-paper='sand']),
     text-align: start;
   }
 }
+
+.compassPage {
+  max-width: 560px;
+}
+.compassPage .panel {
+  gap: 16px;
+}
+.compassFrame {
+  position: relative;
+  margin: 8px auto;
+  width: fit-content;
+}
+.compassFrame .dial {
+  margin: 0;
+  direction: ltr;
+}
+.compassFrame .hand {
+  height: 48%;
+}
+.compassFrame .kaaba {
+  top: -12px;
+}
+.indexMark {
+  display: none;
+  position: absolute;
+  top: -15px;
+  left: calc(50% - 9px);
+  border: 9px solid transparent;
+  border-top: 15px solid #e69938;
+}
+.following .indexMark {
+  display: block;
+}
+.following .dial {
+  transition: transform 110ms linear;
+}
+.aligned .dial {
+  box-shadow:
+    0 0 0 8px #d2f5e9,
+    0 0 0 10px #21936f;
+}
+.aligned .indexMark {
+  border-top-color: #15805f;
+}
+.aligned #steer {
+  color: #116a51;
+}
+#steer {
+  font-size: clamp(21px, 5vw, 27px);
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 4px;
+}
+#azimuth {
+  font-variant-numeric: tabular-nums;
+}
+#sensorInfo {
+  margin: 0;
+}
+#sensorControl button {
+  width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .following .dial {
+    transition: none;
+  }
+}
+.directAlerts {
+  background: var(--wash);
+  border-radius: 18px;
+  padding: 16px;
+}
+.directAlerts small {
+  color: #50466e;
+}
+.directAlerts .tone {
+  width: 36px;
+  height: 36px;
+}
+.prayerBanner {
+  position: fixed;
+  top: max(env(safe-area-inset-top), 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92%, 440px);
+  padding: 20px;
+  border-radius: 18px;
+  background: #352867;
+  color: #fff;
+  box-shadow: 0 8px 34px #29155944;
+  z-index: 500;
+}

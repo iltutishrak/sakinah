@@ -166,6 +166,8 @@ function header() {
     `<div class="wrap row">${btn('install', icon('download', 16) + 'Add to home screen', 'txt')}<div class="flex">${btn('about', 'Sources & privacy')}<a href="${sourceLink}" download>${icon('code-xml', 18)} Source code</a></div></div>`
 }
 function go(to) {
+  releaseCompass()
+  refreshAlerts()
   modal.close()
   clearInterval(timer)
   page = to
@@ -192,7 +194,7 @@ function home() {
  ${
    ok && upcoming
      ? `<div class="lead"><h1>${t[upcoming.name]}</h1><i></i><div class="bigtime">${styled(upcoming.date)}</div></div>
- <div class="flex"><div class="countdown">${icon('clock-3', 19)} <span id="clock" dir="auto"></span></div>${ib('reminders', st.bells.includes(upcoming.name) ? 'bell-ring' : 'bell', t.reminders, 'glass')}</div>`
+ <div class="flex"><div class="countdown">${icon('clock-3', 19)} <span id="clock" dir="auto"></span></div>${ib('reminders', (st.direct || st.foreground || st.bells.includes(upcoming.name)) ? 'bell-ring' : 'bell', t.reminders, 'glass')}</div>`
      : `<h2>Check your calculation settings</h2>${btn('settings', t.settings, 'chip')}`
  }
  </div></section>

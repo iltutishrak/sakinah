@@ -289,7 +289,7 @@ function installHelp() {
  <p><b>iPhone or iPad</b><br>In Chrome, tap Share to the right of the address bar. In Safari, use Share from the toolbar or menu. Choose Add to Home Screen, enable Open as Web App if offered, then tap Add. Open the new icon and check your city before setting alerts.</p>
  <p><b>Android</b><br>Open in Chrome, tap the three-dot menu, then Add to Home screen and Install.</p>
  <small id="offlineStatus">Checking offline files…</small>
- <small>Open from the home screen online once before traveling. Calendar alerts are configured separately.</small>
+ <small>Open from the home screen online once before traveling. Use the bell for prayer alerts.</small>
  ${btn('reminders', icon('bell') + t.reminders, 'chip')}</div>`,
   )
   const out = $('#offlineStatus')
@@ -309,7 +309,7 @@ function installHelp() {
       'data/cities.js',
       'data/quran.js',
       ...(lang === 'ar' ? [] : ['data/' + lang + '.js']),
-    ].map((k) => caches.match(k, { cacheName: 'sakinah-static-v4' })),
+    ].map((k) => caches.match(k, { cacheName: 'sakinah-static-v5' })),
   )
     .then((a) => {
       out.textContent = a.every(Boolean)
